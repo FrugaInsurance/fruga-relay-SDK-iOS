@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
   name: "FrugaExampleUI",
   defaultLocalization: "en",
-  platforms: [.iOS("18.0")],
+  platforms: [.iOS("18.0"), .macOS("15.0")],
   products: [
     .library(name: "FrugaExampleUI", targets: ["FrugaExampleUI"])
   ],

@@ -66,14 +66,16 @@ struct HomeScreen: View {
         .frame(maxWidth: .infinity)
       }
       .navigationTitle(HomeText.title)
+      #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
+      #endif
     }
-    // Relay is presented with `FrugaRelayView` in a full-screen cover so the balance
-    // button can sit over it. When you do not need controls over Relay, use
+    // Relay is presented with `FrugaRelayView` so the balance button can sit over
+    // it. When you do not need controls over Relay, use
     // `.frugaRelay(relay, isPresented:onError:)`, which presents the same view.
-    .fullScreenCover(isPresented: isRelayPresented) {
+    .modifier(RelayPresentation(isPresented: isRelayPresented) {
       RelayScreen(model: model, relayClient: relayClient)
-    }
+    })
   }
 
   private var isRelayPresented: Binding<Bool> {
@@ -83,6 +85,25 @@ struct HomeScreen: View {
         if !isPresented { model.relayDidClose() }
       }
     )
+  }
+}
+
+/// Full screen on iOS. macOS has no full-screen cover, so Relay opens in a
+/// window-modal sheet there. A web view has no size of its own, so the sheet
+/// gets a phone-like size.
+private struct RelayPresentation<Relay: View>: ViewModifier {
+  let isPresented: Binding<Bool>
+  @ViewBuilder let relay: () -> Relay
+
+  func body(content: Content) -> some View {
+    #if os(macOS)
+    content.sheet(isPresented: isPresented) {
+      relay()
+        .frame(minWidth: 400, idealWidth: 440, minHeight: 600, idealHeight: 800)
+    }
+    #else
+    content.fullScreenCover(isPresented: isPresented, content: relay)
+    #endif
   }
 }
 
