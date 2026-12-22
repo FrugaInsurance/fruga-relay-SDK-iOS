@@ -1,12 +1,12 @@
 # Fruga Apple SDK
 
-Swift package for the Fruga Relay SDK on iOS 18+, macOS 15+ and visionOS 2+.
+Swift package for the Fruga Relay SDK on iOS 18+, iPadOS 18+ and macOS 15+.
 
 Full guide: [docs.fruga.co.uk](https://docs.fruga.co.uk/relay/sdks/ios/overview).
 
 ## Requirements
 
-- iOS 18, iPadOS 18, macOS 15 or visionOS 2 as the deployment target.
+- iOS 18, iPadOS 18 or macOS 15 as the deployment target.
 - Xcode 26.4 or later.
 - A partner key from Fruga.
 - An endpoint on your backend that returns a Fruga access token. See
@@ -68,11 +68,13 @@ The `FrugaSDK` product depends on Plaid's
 **7.2.3**, on iOS only. If your app already depends on LinkKit, align it to
 7.2.3. No code is needed, but bank linking needs
 [Associated Domains](https://docs.fruga.co.uk/relay/sdks/ios/integration-guide#open-banking-plaid-link).
-Plaid Link is not available on macOS or visionOS.
+Plaid Link is not available on macOS: there, the SDK opens bank linking in the
+browser.
 
 ## Example
 
-`Example/` contains a SwiftUI and a UIKit app that integrate the SDK. See
+`Example/` contains three apps that integrate the SDK: SwiftUI and UIKit on iOS,
+and SwiftUI on macOS. See
 [`Example/README.md`](Example/README.md).
 
 The Xcode project is generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen)
