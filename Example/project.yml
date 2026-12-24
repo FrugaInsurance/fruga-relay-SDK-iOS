@@ -4,6 +4,7 @@ options:
   bundleIdPrefix: com.example.fruga
   deploymentTarget:
     iOS: "18.0"
+    macOS: "15.0"
   createIntermediateGroups: true
   generateEmptyDirectories: true
 
@@ -27,6 +28,7 @@ settings:
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     GCC_TREAT_WARNINGS_AS_ERRORS: YES
     IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
     TARGETED_DEVICE_FAMILY: "1,2"
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: 1
@@ -40,6 +42,8 @@ settings:
   configs:
     Debug:
       CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"
+      # Debug Mac builds are signed to run locally, with no team.
+      CODE_SIGN_IDENTITY[sdk=macosx*]: "-"
 
 targets:
   SwiftUIExample:
@@ -69,6 +73,25 @@ targets:
         PRODUCT_NAME: UIKitExample
         PRODUCT_BUNDLE_IDENTIFIER: $(FRUGA_UIKIT_BUNDLE_ID)
         CODE_SIGN_ENTITLEMENTS: Config/UIKitExample.entitlements
+    dependencies:
+      - package: FrugaSDK
+        product: FrugaSDK
+        embed: false
+      - package: FrugaIntegration
+      - package: FrugaExampleUI
+
+  MacExample:
+    type: application
+    platform: macOS
+    sources:
+      - path: MacExample
+    settings:
+      base:
+        PRODUCT_NAME: MacExample
+        PRODUCT_BUNDLE_IDENTIFIER: $(FRUGA_MAC_BUNDLE_ID)
+        INFOPLIST_FILE: Config/MacExample-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/MacExample.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
     dependencies:
       - package: FrugaSDK
         product: FrugaSDK
@@ -107,6 +130,26 @@ targets:
         CODE_SIGN_ENTITLEMENTS: ""
     dependencies:
       - target: UIKitExample
+      # The tests use FrugaSDK types directly, so they link it too.
+      - package: FrugaSDK
+        product: FrugaSDK
+        embed: false
+
+  MacExampleTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: MacExampleTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: ""
+        PRODUCT_BUNDLE_IDENTIFIER: $(FRUGA_MAC_BUNDLE_ID).tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/MacExample.app/Contents/MacOS/MacExample
+        BUNDLE_LOADER: $(TEST_HOST)
+        CODE_SIGN_ENTITLEMENTS: ""
+    dependencies:
+      - target: MacExample
 
 schemes:
   SwiftUIExample:
@@ -139,6 +182,21 @@ schemes:
       testPlans:
         - path: FrugaExample.xctestplan
           defaultPlan: true
+    profile:
+      config: Release
+    archive:
+      config: Release
+  MacExample:
+    build:
+      targets:
+        MacExample: all
+        MacExampleTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MacExampleTests
     profile:
       config: Release
     archive:

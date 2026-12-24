@@ -24,3 +24,4 @@ FRUGA_LINK_DOMAIN = YOUR_PARTNER.link.fruga.co.uk
 // Bundle identifiers. Change them to ids you own before running on a device.
 FRUGA_SWIFTUI_BUNDLE_ID = com.example.fruga.swiftui
 FRUGA_UIKIT_BUNDLE_ID = com.example.fruga.uikit
+FRUGA_MAC_BUNDLE_ID = com.example.fruga.mac

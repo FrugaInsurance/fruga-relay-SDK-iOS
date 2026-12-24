@@ -5,8 +5,7 @@ let package = Package(
   name: "FrugaSDK",
   platforms: [
     .iOS("18.0"),
-    .macOS("15.0"),
-    .visionOS("2.0")
+    .macOS("15.0")
   ],
   products: [
     .library(name: "FrugaSDK", targets: ["FrugaSDK", "FrugaSDKPlaidLink"])
@@ -17,8 +16,8 @@ let package = Package(
   targets: [
     .binaryTarget(
       name: "FrugaSDK",
-      url: "https://sdk.fruga.co.uk/apple/0.1.0/FrugaSDK.xcframework.zip",
-      checksum: "14f11cdb12c38f178e68079d88b2e82691d07d051aa0094fa4c110de6aee87e7"
+      url: "https://sdk.fruga.co.uk/apple/0.2.0/FrugaSDK.xcframework.zip",
+      checksum: "04b5bdc579ee5a00e34223f93ad9e2456d069820bc4dff95fc01cfb8de5b67ea"
     ),
     .target(
       name: "FrugaSDKPlaidLink",

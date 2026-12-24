@@ -1,13 +1,14 @@
 # Fruga Apple example
 
-Two small iOS apps that show how to add Fruga Relay to your app: one in
-**SwiftUI** (`SwiftUIExample`) and one in **UIKit** (`UIKitExample`). Each shows a
-Home screen with an **Open Relay** button; with Relay open, a **Check balance**
-button reads the balance through the SDK.
+Three small apps that show how to add Fruga Relay to your app: on iOS, one in
+**SwiftUI** (`SwiftUIExample`) and one in **UIKit** (`UIKitExample`); on macOS, one
+in **SwiftUI** (`MacExample`). Each shows a Home screen with an **Open Relay**
+button; with Relay open, a **Check balance** button reads the balance through the
+SDK.
 
 ## Requirements
 
-- Xcode 26.4 or later, iOS 18.0 or later.
+- Xcode 26.4 or later, iOS 18.0 or later, macOS 15.0 or later for `MacExample`.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`.
 - This repository: the example uses the SDK from the folder above it. In your own
   app, add the SDK by repository URL instead.
@@ -17,7 +18,7 @@ xcodegen generate
 open FrugaExample.xcodeproj
 ```
 
-Pick the `SwiftUIExample` or `UIKitExample` scheme and run. The generated
+Pick the `SwiftUIExample`, `UIKitExample` or `MacExample` scheme and run. The generated
 `FrugaExample.xcodeproj` is not committed; run `xcodegen generate` after every pull.
 
 ## Add the package
@@ -47,15 +48,17 @@ Everything you must set is in `Config/Fruga.xcconfig`:
 | `FRUGA_API_BASE_URL` | Fruga API base URL, issued by Fruga with your key. `api.example.com` is a placeholder: **change it** |
 | `FRUGA_TOKEN_URL` | Endpoint on **your backend** that returns a Fruga access token. `your-backend.example.com` is a placeholder: **change it**, or Relay cannot sign in |
 | `FRUGA_LINK_DOMAIN` | The `<partner>.link.fruga.co.uk` subdomain Fruga gives you, for Associated Domains. `YOUR_PARTNER` is a placeholder: **change it** (see below) |
-| `FRUGA_SWIFTUI_BUNDLE_ID`, `FRUGA_UIKIT_BUNDLE_ID` | Bundle identifiers |
+| `FRUGA_SWIFTUI_BUNDLE_ID`, `FRUGA_UIKIT_BUNDLE_ID`, `FRUGA_MAC_BUNDLE_ID` | Bundle identifiers |
 
-The values reach the app through `Config/Info.plist` (`$(FRUGA_*)` entries) and are
+The values reach the app through `Config/Info.plist` (`Config/MacExample-Info.plist`
+for the Mac app; `$(FRUGA_*)` entries) and are
 read once at launch by `FrugaConfiguration` (`Packages/FrugaIntegration`). A missing,
 malformed or placeholder value shows a screen naming the Info.plist key to fix. In an xcconfig file
 `//` starts a comment, so URLs are written `https:/$()/host`.
 
 The projects carry no development team. To run on a device, choose your team under
-Signing & Capabilities and change the bundle identifiers to ids you own.
+Signing & Capabilities and change the bundle identifiers to ids you own. Debug builds
+of `MacExample` are signed to run on your Mac without a team.
 
 ## Backend token contract
 
@@ -113,6 +116,19 @@ let tokenClient = TokenClient.live(
    stopped when the screen disappears.
 4. When Home appears again after Relay closed, it tells the model Relay is gone.
 
+## macOS path
+
+1. `AppComposition` (`MacExample/`) builds the same clients as the SwiftUI app.
+2. The app root applies `.installClients(...)` and shows `HomeHost`, the same Home
+   screen as on iOS.
+3. macOS has no full-screen cover, so Home opens Relay in a window-modal sheet with
+   a phone-like size. `.frugaRelay(relay, isPresented:onError:)` does the same on
+   macOS.
+4. The app is sandboxed and needs outgoing network access
+   (`com.apple.security.network.client` in `Config/MacExample.entitlements`).
+5. Plaid LinkKit is iOS only. On macOS the SDK opens bank linking in the browser,
+   so the Mac app needs no Associated Domains.
+
 ## Reading the balance
 
 `FrugaRelay.getBalance()` only works **while a Relay screen is open**. With none
@@ -159,7 +175,7 @@ RelayHolder(makeRelay: {
 
 ## Associated Domains
 
-Both apps declare `applinks:` for `FRUGA_LINK_DOMAIN`
+Both iOS apps declare `applinks:` for `FRUGA_LINK_DOMAIN`
 (`Config/*.entitlements`). Banks that use OAuth return to your app through this
 Universal Link. Fruga hosts the `apple-app-site-association` file for your subdomain.
 The value in `Config/Fruga.xcconfig`, `YOUR_PARTNER.link.fruga.co.uk`, is a placeholder.
@@ -176,17 +192,20 @@ can add `?mode=developer` to the entry. Remove it before you ship.
 ## Tests and layout
 
 ```
-Config/                    xcconfig, Info.plist, entitlements
+Config/                    xcconfig, Info.plists, entitlements
 Packages/FrugaIntegration  configuration, token client, relay holder and client (no UI)
 Packages/FrugaExampleUI    Home model, text, SwiftUI Home screen, environment clients
 SwiftUIExample/            app entry point, composition
 UIKitExample/              app delegate, scene delegate, composition, Home, overlay
-FrugaExample.xctestplan    package tests plus both apps' tests
+MacExample/                macOS app entry point, composition
+FrugaExample.xctestplan    package tests plus both iOS apps' tests
 ```
 
 ```bash
 xcodebuild test -project FrugaExample.xcodeproj -scheme SwiftUIExample \
   -testPlan FrugaExample -destination "id=<simulator id>"
+xcodebuild test -project FrugaExample.xcodeproj -scheme MacExample \
+  -destination "platform=macOS"
 ```
 
 ## Before you share or ship
