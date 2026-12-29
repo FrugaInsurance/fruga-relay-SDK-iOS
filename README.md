@@ -18,7 +18,7 @@ Full guide: [docs.fruga.co.uk](https://docs.fruga.co.uk/relay/sdks/ios/overview)
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/FrugaInsurance/fruga-relay-SDK-iOS", .upToNextMinor(from: "0.1.0"))
+  .package(url: "https://github.com/FrugaInsurance/fruga-relay-SDK-iOS", .upToNextMinor(from: "0.2.0"))
 ],
 targets: [
   .target(name: "App", dependencies: [
